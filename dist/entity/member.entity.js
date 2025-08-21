@@ -11,7 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Member = void 0;
 const typeorm_1 = require("typeorm");
-const user_entity_1 = require("./user.entity");
+const dayMember_entity_1 = require("./dayMember.entity");
 let Member = class Member {
 };
 exports.Member = Member;
@@ -20,34 +20,25 @@ __decorate([
     __metadata("design:type", Number)
 ], Member.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'int', nullable: false, unsigned: true }),
-    __metadata("design:type", Number)
-], Member.prototype, "userId", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', nullable: false }),
+    (0, typeorm_1.Column)({ type: 'varchar', nullable: false, unique: true }),
     __metadata("design:type", String)
 ], Member.prototype, "name", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: "int", nullable: false, unsigned: true, default: 1 }),
+    (0, typeorm_1.Column)({ type: "int", nullable: false, unsigned: true, default: 0 }),
     __metadata("design:type", Number)
 ], Member.prototype, "holiday_count", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: "int", nullable: false, default: 0 }),
+    __metadata("design:type", Number)
+], Member.prototype, "monthHoliday", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: 'varchar', nullable: true, default: "사회복지사" }),
     __metadata("design:type", String)
 ], Member.prototype, "role", void 0);
 __decorate([
-    (0, typeorm_1.CreateDateColumn)({ type: 'timestamp' }),
-    __metadata("design:type", Date)
-], Member.prototype, "createdAt", void 0);
-__decorate([
-    (0, typeorm_1.UpdateDateColumn)({ type: "timestamp" }),
-    __metadata("design:type", Date)
-], Member.prototype, "updatedAt", void 0);
-__decorate([
-    (0, typeorm_1.ManyToOne)(() => user_entity_1.User, (user) => user.members, { onDelete: "CASCADE" }),
-    (0, typeorm_1.JoinColumn)(),
-    __metadata("design:type", user_entity_1.User)
-], Member.prototype, "user", void 0);
+    (0, typeorm_1.OneToMany)(() => dayMember_entity_1.DayMember, (dayMember) => dayMember.member),
+    __metadata("design:type", Array)
+], Member.prototype, "dayMembers", void 0);
 exports.Member = Member = __decorate([
     (0, typeorm_1.Entity)()
 ], Member);

@@ -13,10 +13,8 @@ class MemberController {
     constructor(memberService) {
         this.memberService = memberService;
         this.registerMember = (req, res) => __awaiter(this, void 0, void 0, function* () {
-            const { name, role } = req.body;
-            const { id: userId } = req.user;
-            const member = yield this.memberService.registerMember(name, role, userId);
-            console.log('new member', member);
+            const { name, role, monthHoliday } = req.body;
+            const member = yield this.memberService.registerMember(name, role, monthHoliday);
             res.status(201).json(member);
         });
         this.deleteMember = (req, res) => __awaiter(this, void 0, void 0, function* () {
@@ -25,13 +23,12 @@ class MemberController {
             res.status(200).json(member);
         });
         this.updateMember = (req, res) => __awaiter(this, void 0, void 0, function* () {
-            const { id, updateName, updateRole } = req.body;
-            const member = yield this.memberService.updateMember(id, updateName, updateRole);
+            const { id, updateName, updateRole, updateHoliday } = req.body;
+            const member = yield this.memberService.updateMember(id, updateName, updateRole, updateHoliday);
             res.status(200).json(member);
         });
         this.findAllMember = (req, res) => __awaiter(this, void 0, void 0, function* () {
-            const { id: userId } = req.user;
-            const member = yield this.memberService.findAllMember(userId);
+            const member = yield this.memberService.findAllMember();
             res.status(200).json(member);
         });
         this.findOneMember = (req, res) => __awaiter(this, void 0, void 0, function* () {

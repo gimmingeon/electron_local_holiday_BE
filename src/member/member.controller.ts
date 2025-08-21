@@ -7,14 +7,9 @@ export default class MemberController {
     ) { }
 
     registerMember = async (req: Request, res: Response): Promise<void> => {
-        const { name, role }: { name: string, role: string } = req.body;
+        const { name, role, monthHoliday }: { name: string, role: string, monthHoliday: number } = req.body;
 
-        const { id: userId } = (req as any).user;
-
-        const member = await this.memberService.registerMember(name, role, userId);
-
-        console.log('new member', member);
-
+        const member = await this.memberService.registerMember(name, role, monthHoliday);
 
         res.status(201).json(member);
     }
@@ -28,18 +23,16 @@ export default class MemberController {
     }
 
     updateMember = async (req: Request, res: Response): Promise<void> => {
-        const { id, updateName, updateRole }: { id: number, updateName: string, updateRole: string } = req.body;
+        const { id, updateName, updateRole, updateHoliday }: { id: number, updateName: string, updateRole: string, updateHoliday: number } = req.body;
 
-        const member = await this.memberService.updateMember(id, updateName, updateRole);
+        const member = await this.memberService.updateMember(id, updateName, updateRole, updateHoliday);
 
         res.status(200).json(member);
     }
 
     findAllMember = async (req: Request, res: Response): Promise<void> => {
 
-        const { id: userId } = (req as any).user;
-
-        const member = await this.memberService.findAllMember(userId);
+        const member = await this.memberService.findAllMember();
 
         res.status(200).json(member);
     }

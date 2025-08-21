@@ -1,29 +1,28 @@
-import { Repository } from "typeorm";
+import { DataSource, Repository } from "typeorm";
 import { Member } from "../entity/member.entity";
 import createHttpError from "http-errors";
-import { CalendarDayI } from "../entity/calendar.entity";
-import { calendarRepository } from "../calendar/calendar.singleton";
-
+import { Holiday } from "../entity/holiday.entity";
 export class MemberService {
     constructor(
         private readonly memberRepository: Repository<Member>,
-
+        private readonly dataSource: DataSource
     ) {
     }
 
-    async registerMember(name: string, role: string, userId: number): Promise<Member> {
-        // const existedMember = await this.memberRepository.findOneBy({
-        //     name: name
-        // });
+    async registerMember(name: string, role: string, monthHoliday: number): Promise<Member> {
 
-        // if (existedMember) {
-        //     throw new Error('이미 존재하는 이름입니다 이름 뒤에 숫자를 붙여 구분하세요.');
-        // }
+        const member = await this.memberRepository.findOne({
+            where: { name: name }
+        })
+
+        if (member) {
+            throw createHttpError(404, "이미 존재하는 이름입니다.");
+        }
 
         const registerMember = await this.memberRepository.save({
             name: name,
             role: role,
-            userId: userId
+            monthHoliday: monthHoliday
         });
 
         return registerMember;
@@ -31,30 +30,42 @@ export class MemberService {
 
     async deleteMember(id: number): Promise<{ message: string }> {
 
-        const findMember = await this.memberRepository.findOneBy({ id });
+        const findMember = await this.memberRepository.findOne({
+            where: { id },
+            relations: ['dayMembers']
+        });
 
         if (!findMember) {
             throw createHttpError(404, "존재하지 않는 멤버입니다.")
         }
-        await this.memberRepository.delete({ id });
+        // await this.dataSource.transaction(async (manager) => {
+        //     for (const holiday of findMember.dayMembers) {
+        //         await manager.createQueryBuilder()
+        //             .relation(Holiday, "members")
+        //             .of(holiday) // Holiday 기준
+        //             .remove(findMember); // 연결 끊을 대상
+        //     }
+
+        //     await manager.getRepository(Member).delete({ id });
+        // });
+
+        await this.memberRepository.delete(id);
 
         return { message: "멤버가 삭제되었습니다." }
     }
 
-    async updateMember(id: number, updateName: string, updateRole: string): Promise<Member | null> {
-        const updateMember = await this.memberRepository.update(
+    async updateMember(id: number, updateName: string, updateRole: string, updateHoliday: number): Promise<Member | null> {
+        await this.memberRepository.update(
             { id: id },
-            { name: updateName, role: updateRole }
+            { name: updateName, role: updateRole, monthHoliday: updateHoliday }
         )
 
         return this.memberRepository.findOneBy({ id: id });
     }
 
-    async findAllMember(userId: number): Promise<Member[]> {
+    async findAllMember(): Promise<Member[]> {
 
-        const findAllMember = await this.memberRepository.find({
-            where: { userId: userId }
-        });
+        const findAllMember = await this.memberRepository.find();
 
         return findAllMember;
     }

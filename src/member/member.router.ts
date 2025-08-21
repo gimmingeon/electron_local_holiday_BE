@@ -3,12 +3,12 @@ import { AppDataSourse } from "../data-sourse";
 import { Member } from "../entity/member.entity";
 import { MemberService } from "./member.service";
 import MemberController from "./member.controller";
-import { jwtMiddleware } from "../middleware/jwt-validate-middleware";
 
 const memberRouter = Router();
 
 const memberRepository = AppDataSourse.getRepository(Member);
-const memberService = new MemberService(memberRepository);
+const dataSource = AppDataSourse;
+const memberService = new MemberService(memberRepository, dataSource);
 const memberController = new MemberController(memberService);
 
 memberRouter.post('/', (req, res) => memberController.registerMember(req, res));

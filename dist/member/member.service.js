@@ -15,46 +15,57 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.MemberService = void 0;
 const http_errors_1 = __importDefault(require("http-errors"));
 class MemberService {
-    constructor(memberRepository) {
+    constructor(memberRepository, dataSource) {
         this.memberRepository = memberRepository;
+        this.dataSource = dataSource;
     }
-    registerMember(name, role, userId) {
+    registerMember(name, role, monthHoliday) {
         return __awaiter(this, void 0, void 0, function* () {
-            // const existedMember = await this.memberRepository.findOneBy({
-            //     name: name
-            // });
-            // if (existedMember) {
-            //     throw new Error('이미 존재하는 이름입니다 이름 뒤에 숫자를 붙여 구분하세요.');
-            // }
+            const member = yield this.memberRepository.findOne({
+                where: { name: name }
+            });
+            if (member) {
+                throw (0, http_errors_1.default)(404, "이미 존재하는 이름입니다.");
+            }
             const registerMember = yield this.memberRepository.save({
                 name: name,
                 role: role,
-                userId: userId
+                monthHoliday: monthHoliday
             });
             return registerMember;
         });
     }
     deleteMember(id) {
         return __awaiter(this, void 0, void 0, function* () {
-            const findMember = yield this.memberRepository.findOneBy({ id });
+            const findMember = yield this.memberRepository.findOne({
+                where: { id },
+                relations: ['dayMembers']
+            });
             if (!findMember) {
                 throw (0, http_errors_1.default)(404, "존재하지 않는 멤버입니다.");
             }
-            yield this.memberRepository.delete({ id });
+            // await this.dataSource.transaction(async (manager) => {
+            //     for (const holiday of findMember.dayMembers) {
+            //         await manager.createQueryBuilder()
+            //             .relation(Holiday, "members")
+            //             .of(holiday) // Holiday 기준
+            //             .remove(findMember); // 연결 끊을 대상
+            //     }
+            //     await manager.getRepository(Member).delete({ id });
+            // });
+            yield this.memberRepository.delete(id);
             return { message: "멤버가 삭제되었습니다." };
         });
     }
-    updateMember(id, updateName, updateRole) {
+    updateMember(id, updateName, updateRole, updateHoliday) {
         return __awaiter(this, void 0, void 0, function* () {
-            const updateMember = yield this.memberRepository.update({ id: id }, { name: updateName, role: updateRole });
+            yield this.memberRepository.update({ id: id }, { name: updateName, role: updateRole, monthHoliday: updateHoliday });
             return this.memberRepository.findOneBy({ id: id });
         });
     }
-    findAllMember(userId) {
+    findAllMember() {
         return __awaiter(this, void 0, void 0, function* () {
-            const findAllMember = yield this.memberRepository.find({
-                where: { userId: userId }
-            });
+            const findAllMember = yield this.memberRepository.find();
             return findAllMember;
         });
     }

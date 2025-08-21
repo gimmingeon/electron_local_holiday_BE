@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const data_sourse_1 = require("../data-sourse");
+const member_entity_1 = require("../entity/member.entity");
+const holiday_entity_1 = require("../entity/holiday.entity");
+const holiday_service_1 = require("./holiday.service");
+const holiday_controller_1 = __importDefault(require("./holiday.controller"));
+const holidayRouter = (0, express_1.Router)();
+const memberRepository = data_sourse_1.AppDataSourse.getRepository(member_entity_1.Member);
+const holidayRepository = data_sourse_1.AppDataSourse.getRepository(holiday_entity_1.Holiday);
+const dataSource = data_sourse_1.AppDataSourse;
+const holidayService = new holiday_service_1.HolidayService(holidayRepository, memberRepository, dataSource);
+const holidayController = new holiday_controller_1.default(holidayService);
+holidayRouter.post("/", (req, res) => holidayController.registerHoliday(req, res));
+holidayRouter.get("/days", (req, res) => holidayController.findHoliday(req, res));
+holidayRouter.delete("/", (req, res) => holidayController.deleteHoliday(req, res));
+holidayRouter.get("/month", (req, res) => holidayController.getMonth(req, res));
+exports.default = holidayRouter;
